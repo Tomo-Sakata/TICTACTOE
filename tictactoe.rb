@@ -17,19 +17,32 @@ win_patterns = [
 
 player = "◯"
 
+def win_check?(win_patterns, board, player)
+  win_patterns.any? do |pattern|
+    pattern.all? {|i| board[i] == player}
+  end
+end
+
+def draw_check?(board)
+  board.none? {|i| i == " " }
+end
+
 loop do
   puts "[first] Enter the number 1-9"
-  input_value = gets.chomp.tr("０-９", "0-9").to_i - 1
+  input = gets.chomp.tr("０-９", "0-9")
+  unless input.match?(/^[1-9]$/)
+    puts "Please enter a number between 1 and 9"
+    next
+  end
+  input_value = input.to_i - 1
+
   if board[input_value] == " "
     board[input_value] = player
     display_board(board)
-    if win_patterns.any? do |pattern|
-      pattern.all? {|i| board[i] == player}
-      end
+    if win_check?(win_patterns, board, player)
       puts "#{player} is winner!!"
-      # display_board(board)
       break
-    elsif board.none? {|i| i == " " }
+    elsif draw_check?(board)
       puts "draw!!"
       break
     end
