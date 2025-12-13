@@ -1,31 +1,47 @@
-board = [" ", " ", " ", " ", " ", " ", " ", " ", " "]
+class Board
 
-def display_board(board)
-  puts "#{board[0]} | #{board[1]} | #{board[2]}"
+  def initialize
+    board = [" ", " ", " ", " ", " ", " ", " ", " ", " "]
+    win_patterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8], 
+    [0,4,8], [2,4,6] 
+    ]
+    @board = board
+    @win_patterns = win_patterns
+  end
+
+  def display_board
+  puts "#{@board[0]} | #{@board[1]} | #{@board[2]}"
   puts "-- -- --"
-  puts "#{board[3]} | #{board[4]} | #{board[5]}"
+  puts "#{@board[3]} | #{@board[4]} | #{@board[5]}"
   puts "-- -- --"
-  puts "#{board[6]} | #{board[7]} | #{board[8]}"
-end
+  puts "#{@board[6]} | #{@board[7]} | #{@board[8]}"
+  end
 
-display_board(board)
+  def win_check?(player)
+    @win_patterns.any? do |pattern|
+      pattern.all? {|i| @board[i] == player}
+    end
+  end
 
-win_patterns = [
-[0,1,2], [3,4,5], [6,7,8],
-[0,3,6], [1,4,7], [2,5,8], 
-[0,4,8], [2,4,6] ]
+  def draw_check?
+    @board.none? {|i| i == " " }
+  end
 
-player = "◯"
+  def empty_check?(index)
+    @board[index] == " "
+  end
 
-def win_check?(win_patterns, board, player)
-  win_patterns.any? do |pattern|
-    pattern.all? {|i| board[i] == player}
+  def update_board(index, player)
+    @board[index] = player
   end
 end
 
-def draw_check?(board)
-  board.none? {|i| i == " " }
-end
+board_instance = Board.new
+board_instance.display_board
+
+player = "◯"
 
 loop do
   puts "[first] Enter the number 1-9"
@@ -36,21 +52,20 @@ loop do
   end
   input_value = input.to_i - 1
 
-  if board[input_value] == " "
-    board[input_value] = player
-    display_board(board)
-    if win_check?(win_patterns, board, player)
+  if board_instance.empty_check?(input_value)
+    board_instance.update_board(input_value, player)
+    board_instance.display_board
+    if board_instance.win_check?(player)
       puts "#{player} is winner!!"
       break
-    elsif draw_check?(board)
+    elsif board_instance.draw_check?
       puts "draw!!"
       break
     end
-
     player = (player == "◯") ? "×" : "◯"
   else
     puts "The symbol has already been entered. Try again"
-    display_board(board)
+    board_instance.display_board
     next
   end
 end
